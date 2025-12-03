@@ -1,40 +1,52 @@
 public class OrderItem
 {
-    public int ProductId { get; private set; }
-    public string Description { get; private set; }
-    public decimal UnitPrice { get; private set; }
+    public int ProductId { get; }
+    public string Description { get; }
+    public decimal UnitPrice { get; }
     public int Quantity { get; private set; }
 
     public OrderItem(int productId, string description, decimal unitPrice, int quantity)
     {
-        if (quantity <= 0)
-            throw new ArgumentException("Quantity must be greater than zero.");
+        ValidatePositive(quantity, nameof(quantity));
 
         ProductId = productId;
-        Description = description;
+        Description = description ?? throw new ArgumentNullException(nameof(description));
         UnitPrice = unitPrice;
         Quantity = quantity;
     }
 
-    // 1. Increase(int delta)
+    /// <summary>
+    /// Aumenta a quantidade do item.
+    /// </summary>
     public void Increase(int delta)
     {
-        if (delta <= 0)
-            throw new ArgumentException("Delta must be greater than zero.");
-
+        ValidatePositive(delta, nameof(delta));
         Quantity += delta;
     }
 
-    // 2. Decrease(int delta)
+    /// <summary>
+    /// Diminui a quantidade do item.
+    /// Lança InvalidOperationException se o resultado ficar menor ou igual a zero.
+    /// </summary>
     public void Decrease(int delta)
     {
-        if (delta <= 0)
-            throw new ArgumentException("Delta must be greater than zero.");
+        ValidatePositive(delta, nameof(delta));
 
         if (Quantity - delta <= 0)
+        {
             throw new InvalidOperationException(
-                "Decrease would reduce quantity to zero or below.");
+                $"Cannot decrease quantity by {delta}. Resulting quantity must be greater than zero.");
+        }
 
         Quantity -= delta;
+    }
+
+    /// <summary>
+    /// Valida que um valor inteiro é estritamente positivo.
+    /// </summary>
+    private static void ValidatePositive(int value, string paramName)
+    {
+        if (value <= 0)
+            throw new ArgumentOutOfRangeException(paramName, value, "Value must be greater than zero.");
     }
 }
